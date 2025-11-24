@@ -7,8 +7,11 @@ import DocType from '../../dictionary/DocType';
 import IssuedBy from '../../dictionary/IssuedBy';
 import { getChildren, getChildFullName, formatDate as formatChildDate } from '../../../services/childService';
 import { renderInputField, renderDictionaryButton, renderCalendarField, renderAttachField, renderToggleButton } from './InsuredFormFields';
+import { mapInsuredToContragent } from '../Policyholder';
+import { updateContragent, getProcessInstanceDetails } from '../../../services/processService';
+import { getAccessToken, loadApplicationMetadata } from '../../../services/storageService';
 
-const OwnChild = ({ onBack, onNext, onPrevious, onSave, applicationId, onOpenTypes, policyholderData, savedData }) => {
+const OwnChild = ({ onBack, onSave, applicationId, taskId, onOpenTypes, policyholderData, savedData }) => {
   // Основной currentView для переключения между этапами: 'main', 'choose-child', 'filled'
   const [currentView, setCurrentView] = useState('main');
   // Для справочников внутри 'filled' view
@@ -342,7 +345,59 @@ const OwnChild = ({ onBack, onNext, onPrevious, onSave, applicationId, onOpenTyp
     }
   };
 
-  const handleFinalSave = () => {
+  const handleFinalSave = async () => {
+    // Сохраняем в API через Contragent PUT
+    if (applicationId) {
+      try {
+        const token = getAccessToken();
+        if (token) {
+          // Получаем taskId
+          let actualTaskId = taskId;
+          if (!actualTaskId || actualTaskId.trim() === '' || actualTaskId === applicationId) {
+            const metadata = loadApplicationMetadata(applicationId);
+            if (metadata?.taskId && metadata.taskId !== applicationId) {
+              actualTaskId = metadata.taskId;
+            } else {
+              try {
+                const processInstance = await getProcessInstanceDetails(applicationId, token);
+                if (processInstance?.taskId && processInstance.taskId !== applicationId) {
+                  actualTaskId = processInstance.taskId;
+                } else if (processInstance?.tasks && Array.isArray(processInstance.tasks) && processInstance.tasks.length > 0) {
+                  const firstTask = processInstance.tasks[0];
+                  if (firstTask?.id && firstTask.id !== applicationId) {
+                    actualTaskId = firstTask.id;
+                  }
+                }
+              } catch (error) {
+                console.warn('⚠️ [INSURED] Не удалось получить processInstance:', error.message);
+              }
+            }
+          }
+          
+          let accessIdForAPI = actualTaskId && actualTaskId !== applicationId ? actualTaskId : applicationId;
+          
+          if (accessIdForAPI && accessIdForAPI.trim() !== '') {
+            try {
+              // Преобразуем данные ребенка в формат API
+              const contragentData = mapInsuredToContragent(childData, 'own-child');
+              
+              console.log('📤 [INSURED] Отправка данных застрахованного (свой ребенок) в API с accessId:', accessIdForAPI);
+              console.log('📤 [INSURED] Данные застрахованного:', JSON.stringify(contragentData, null, 2));
+              
+              // Вызываем PUT для сохранения/обновления контрагента
+              await updateContragent(contragentData, accessIdForAPI.trim(), token);
+              
+              console.log('✅ [INSURED] Данные застрахованного сохранены в API');
+            } catch (error) {
+              console.error('Ошибка сохранения застрахованного в API:', error);
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Ошибка сохранения застрахованного в API:', error);
+      }
+    }
+
     if (onSave) {
       // Сохраняем все данные для восстановления
       const dataToSave = {
@@ -552,22 +607,6 @@ const OwnChild = ({ onBack, onNext, onPrevious, onSave, applicationId, onOpenTyp
             <div data-layer="Title" className="Title" style={{flex: '1 1 0', height: 85, paddingLeft: 20, justifyContent: 'center', alignItems: 'center', gap: 10, display: 'flex'}}>
               <div data-layer="Screen Title" className="ScreenTitle" style={{flex: '1 1 0', textBoxTrim: 'trim-both', textBoxEdge: 'cap alphabetic', color: 'black', fontSize: 16, fontFamily: 'Inter', fontWeight: '500', wordWrap: 'break-word'}}>Застрахованный для своего ребенка</div>
               <div data-layer="Button container" className="ButtonContainer" style={{justifyContent: 'flex-start', alignItems: 'center', display: 'flex'}}>
-                <div data-layer="Application section transition buttons" className="ApplicationSectionTransitionButtons" style={{justifyContent: 'flex-start', alignItems: 'center', display: 'flex'}}>
-                  <div data-layer="Next Button" className="NextButton" onClick={onNext} style={{width: 85, height: 85, position: 'relative', background: '#FBF9F9', overflow: 'hidden', borderRight: '1px #F8E8E8 solid', cursor: 'pointer'}}>
-                    <div data-svg-wrapper data-layer="Chewron down" className="ChewronDown" style={{left: 31, top: 32, position: 'absolute'}}>
-                      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M18.5 7.5L11 15.5L3.5 7.5" stroke="black" strokeWidth="2"/>
-                      </svg>
-                    </div>
-                  </div>
-                  <div data-layer="Previous Button" className="PreviousButton" onClick={onPrevious} style={{width: 85, height: 85, position: 'relative', background: '#FBF9F9', overflow: 'hidden', borderBottom: '1px #F8E8E8 solid', cursor: 'pointer'}}>
-                    <div data-svg-wrapper data-layer="Chewron up" className="ChewronUp" style={{left: 31, top: 32, position: 'absolute'}}>
-                      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M3.5 15.5L11 7.5L18.5 15.5" stroke="black" strokeWidth="2"/>
-                      </svg>
-                    </div>
-                  </div>
-                </div>
                 <div data-layer="Send request button" data-state="pressed" className="SendRequestButton" onClick={handleFinalSave} style={{width: 390, height: 85, background: 'black', overflow: 'hidden', justifyContent: 'flex-start', alignItems: 'center', gap: 8.98, display: 'flex', cursor: 'pointer'}}>
                   <div data-layer="Button Text" className="ButtonText" style={{flex: '1 1 0', textBoxTrim: 'trim-both', textBoxEdge: 'cap alphabetic', textAlign: 'center', color: 'white', fontSize: 16, fontFamily: 'Inter', fontWeight: '500', wordWrap: 'break-word'}}>Сохранить</div>
                 </div>
