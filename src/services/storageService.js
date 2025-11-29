@@ -5,12 +5,6 @@
 const STORAGE_KEYS = {
   POLICYHOLDER: 'policyholderData',
   INSURED: 'insuredData',
-  INSURED_OTHER_PERSON: 'insuredOtherPersonData',
-  INSURED_PARENT: 'insuredParentData',
-  INSURED_POLICYHOLDER: 'insuredPolicyholderData',
-  INSURED_OWN_CHILD: 'insuredOwnChildData',
-  INSURED_OTHER_CHILD_PARENT: 'insuredOtherChildParentData',
-  INSURED_OTHER_CHILD_CHILD: 'insuredOtherChildChildData',
   CURRENT_APPLICATION_ID: 'currentApplicationId',
   APPLICATION_HISTORY: 'applicationHistory',
   APPLICATION_BENEFICIARY: 'applicationBeneficiary',
@@ -56,7 +50,6 @@ export const setCurrentApplicationId = (id) => {
   try {
     localStorage.setItem(STORAGE_KEYS.CURRENT_APPLICATION_ID, id);
   } catch (error) {
-    console.error('Error setting current application ID:', error);
   }
 };
 
@@ -68,7 +61,6 @@ export const getCurrentApplicationId = () => {
   try {
     return localStorage.getItem(STORAGE_KEYS.CURRENT_APPLICATION_ID);
   } catch (error) {
-    console.error('Error getting current application ID:', error);
     return null;
   }
 };
@@ -88,7 +80,6 @@ export const clearApplicationData = (applicationId) => {
       }
     });
   } catch (error) {
-    console.error('Error clearing application data:', error);
   }
 };
 
@@ -102,7 +93,6 @@ export const savePolicyholderData = (data, applicationId = null) => {
     const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.POLICYHOLDER);
     localStorage.setItem(key, JSON.stringify(data));
   } catch (error) {
-    console.error('Error saving policyholder data to localStorage:', error);
   }
 };
 
@@ -117,7 +107,6 @@ export const loadPolicyholderData = (applicationId = null) => {
     const data = localStorage.getItem(key);
     return data ? JSON.parse(data) : null;
   } catch (error) {
-    console.error('Error loading policyholder data from localStorage:', error);
     return null;
   }
 };
@@ -132,7 +121,6 @@ export const saveInsuredData = (data, applicationId = null) => {
     const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED);
     localStorage.setItem(key, JSON.stringify(data));
   } catch (error) {
-    console.error('Error saving insured data to localStorage:', error);
   }
 };
 
@@ -147,7 +135,6 @@ export const loadInsuredData = (applicationId = null) => {
     const data = localStorage.getItem(key);
     return data ? JSON.parse(data) : null;
   } catch (error) {
-    console.error('Error loading insured data from localStorage:', error);
     return null;
   }
 };
@@ -161,7 +148,6 @@ export const clearPolicyholderData = (applicationId = null) => {
     const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.POLICYHOLDER);
     localStorage.removeItem(key);
   } catch (error) {
-    console.error('Error clearing policyholder data from localStorage:', error);
   }
 };
 
@@ -174,215 +160,11 @@ export const clearInsuredData = (applicationId = null) => {
     const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED);
     localStorage.removeItem(key);
   } catch (error) {
-    console.error('Error clearing insured data from localStorage:', error);
   }
 };
 
-/**
- * Сохранить данные "иного лица" в localStorage
- * @param {Object} data - Данные иного лица
- * @param {string} applicationId - ID заявки (опционально)
- */
-export const saveInsuredOtherPersonData = (data, applicationId = null) => {
-  try {
-    const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_OTHER_PERSON);
-    localStorage.setItem(key, JSON.stringify(data));
-  } catch (error) {
-    console.error('Error saving insured other person data to localStorage:', error);
-  }
-};
-
-/**
- * Загрузить данные "иного лица" из localStorage
- * @param {string} applicationId - ID заявки (опционально)
- * @returns {Object|null} Данные иного лица или null
- */
-export const loadInsuredOtherPersonData = (applicationId = null) => {
-  try {
-    const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_OTHER_PERSON);
-    const data = localStorage.getItem(key);
-    return data ? JSON.parse(data) : null;
-  } catch (error) {
-    console.error('Error loading insured other person data from localStorage:', error);
-    return null;
-  }
-};
-
-/**
- * Сохранить данные "родителя/опекуна" в localStorage
- * @param {Object} data - Данные родителя/опекуна
- * @param {string} applicationId - ID заявки (опционально)
- */
-export const saveInsuredParentData = (data, applicationId = null) => {
-  try {
-    const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_PARENT);
-    localStorage.setItem(key, JSON.stringify(data));
-  } catch (error) {
-    console.error('Error saving insured parent data to localStorage:', error);
-  }
-};
-
-/**
- * Загрузить данные "родителя/опекуна" из localStorage
- * @param {string} applicationId - ID заявки (опционально)
- * @returns {Object|null} Данные родителя/опекуна или null
- */
-export const loadInsuredParentData = (applicationId = null) => {
-  try {
-    const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_PARENT);
-    const data = localStorage.getItem(key);
-    return data ? JSON.parse(data) : null;
-  } catch (error) {
-    console.error('Error loading insured parent data from localStorage:', error);
-    return null;
-  }
-};
-
-/**
- * Очистить данные "иного лица" из localStorage
- * @param {string} applicationId - ID заявки (опционально)
- */
-export const clearInsuredOtherPersonData = (applicationId = null) => {
-  try {
-    const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_OTHER_PERSON);
-    localStorage.removeItem(key);
-  } catch (error) {
-    console.error('Error clearing insured other person data from localStorage:', error);
-  }
-};
-
-/**
- * Очистить данные "родителя/опекуна" из localStorage
- * @param {string} applicationId - ID заявки (опционально)
- */
-export const clearInsuredParentData = (applicationId = null) => {
-  try {
-    const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_PARENT);
-    localStorage.removeItem(key);
-  } catch (error) {
-    console.error('Error clearing insured parent data from localStorage:', error);
-  }
-};
-
-/**
- * Сохранить данные "страхователь является застрахованным" в localStorage
- * @param {Object} data - Данные страхователя-застрахованного
- * @param {string} applicationId - ID заявки (опционально)
- */
-export const saveInsuredPolicyholderData = (data, applicationId = null) => {
-  try {
-    const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_POLICYHOLDER);
-    localStorage.setItem(key, JSON.stringify(data));
-  } catch (error) {
-    console.error('Error saving insured policyholder data to localStorage:', error);
-  }
-};
-
-/**
- * Загрузить данные "страхователь является застрахованным" из localStorage
- * @param {string} applicationId - ID заявки (опционально)
- * @returns {Object|null} Данные страхователя-застрахованного или null
- */
-export const loadInsuredPolicyholderData = (applicationId = null) => {
-  try {
-    const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_POLICYHOLDER);
-    const data = localStorage.getItem(key);
-    return data ? JSON.parse(data) : null;
-  } catch (error) {
-    console.error('Error loading insured policyholder data from localStorage:', error);
-    return null;
-  }
-};
-
-/**
- * Сохранить данные "свой ребенок" в localStorage
- * @param {Object} data - Данные своего ребенка
- * @param {string} applicationId - ID заявки (опционально)
- */
-export const saveInsuredOwnChildData = (data, applicationId = null) => {
-  try {
-    const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_OWN_CHILD);
-    localStorage.setItem(key, JSON.stringify(data));
-  } catch (error) {
-    console.error('Error saving insured own child data to localStorage:', error);
-  }
-};
-
-/**
- * Загрузить данные "свой ребенок" из localStorage
- * @param {string} applicationId - ID заявки (опционально)
- * @returns {Object|null} Данные своего ребенка или null
- */
-export const loadInsuredOwnChildData = (applicationId = null) => {
-  try {
-    const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_OWN_CHILD);
-    const data = localStorage.getItem(key);
-    return data ? JSON.parse(data) : null;
-  } catch (error) {
-    console.error('Error loading insured own child data from localStorage:', error);
-    return null;
-  }
-};
-
-/**
- * Сохранить данные родителя для "иной ребенок" в localStorage
- * @param {Object} data - Данные родителя для иного ребенка
- * @param {string} applicationId - ID заявки (опционально)
- */
-export const saveInsuredOtherChildParentData = (data, applicationId = null) => {
-  try {
-    const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_OTHER_CHILD_PARENT);
-    localStorage.setItem(key, JSON.stringify(data));
-  } catch (error) {
-    console.error('Error saving insured other child parent data to localStorage:', error);
-  }
-};
-
-/**
- * Загрузить данные родителя для "иной ребенок" из localStorage
- * @param {string} applicationId - ID заявки (опционально)
- * @returns {Object|null} Данные родителя для иного ребенка или null
- */
-export const loadInsuredOtherChildParentData = (applicationId = null) => {
-  try {
-    const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_OTHER_CHILD_PARENT);
-    const data = localStorage.getItem(key);
-    return data ? JSON.parse(data) : null;
-  } catch (error) {
-    console.error('Error loading insured other child parent data from localStorage:', error);
-    return null;
-  }
-};
-
-/**
- * Сохранить данные ребенка для "иной ребенок" в localStorage
- * @param {Object} data - Данные ребенка для иного ребенка
- * @param {string} applicationId - ID заявки (опционально)
- */
-export const saveInsuredOtherChildChildData = (data, applicationId = null) => {
-  try {
-    const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_OTHER_CHILD_CHILD);
-    localStorage.setItem(key, JSON.stringify(data));
-  } catch (error) {
-    console.error('Error saving insured other child child data to localStorage:', error);
-  }
-};
-
-/**
- * Загрузить данные ребенка для "иной ребенок" из localStorage
- * @param {string} applicationId - ID заявки (опционально)
- * @returns {Object|null} Данные ребенка для иного ребенка или null
- */
-export const loadInsuredOtherChildChildData = (applicationId = null) => {
-  try {
-    const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_OTHER_CHILD_CHILD);
-    const data = localStorage.getItem(key);
-    return data ? JSON.parse(data) : null;
-  } catch (error) {
-    console.error('Error loading insured other child child data from localStorage:', error);
-    return null;
-  }
-};
+// Все специализированные Insured-* сохранения (other-person, own-child и т.п.)
+// убраны — используем единый saveInsuredData/loadInsuredData для застрахованного.
 
 /**
  * Очистить данные "страхователь является застрахованным" из localStorage
@@ -393,7 +175,6 @@ export const clearInsuredPolicyholderData = (applicationId = null) => {
     const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_POLICYHOLDER);
     localStorage.removeItem(key);
   } catch (error) {
-    console.error('Error clearing insured policyholder data from localStorage:', error);
   }
 };
 
@@ -406,7 +187,6 @@ export const clearInsuredOwnChildData = (applicationId = null) => {
     const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_OWN_CHILD);
     localStorage.removeItem(key);
   } catch (error) {
-    console.error('Error clearing insured own child data from localStorage:', error);
   }
 };
 
@@ -419,7 +199,6 @@ export const clearInsuredOtherChildParentData = (applicationId = null) => {
     const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_OTHER_CHILD_PARENT);
     localStorage.removeItem(key);
   } catch (error) {
-    console.error('Error clearing insured other child parent data from localStorage:', error);
   }
 };
 
@@ -432,7 +211,6 @@ export const clearInsuredOtherChildChildData = (applicationId = null) => {
     const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.INSURED_OTHER_CHILD_CHILD);
     localStorage.removeItem(key);
   } catch (error) {
-    console.error('Error clearing insured other child child data from localStorage:', error);
   }
 };
 
@@ -455,9 +233,7 @@ export const clearAllData = () => {
       }
     }
     keysToRemove.forEach(key => localStorage.removeItem(key));
-    console.log('All data cleared from localStorage');
   } catch (error) {
-    console.error('Error clearing all data from localStorage:', error);
   }
 };
 
@@ -471,7 +247,6 @@ export const saveApplicationHistory = (data, applicationId = null) => {
     const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.APPLICATION_HISTORY);
     localStorage.setItem(key, JSON.stringify(data));
   } catch (error) {
-    console.error('Error saving application history to localStorage:', error);
   }
 };
 
@@ -486,7 +261,6 @@ export const loadApplicationHistory = (applicationId = null) => {
     const data = localStorage.getItem(key);
     return data ? JSON.parse(data) : null;
   } catch (error) {
-    console.error('Error loading application history from localStorage:', error);
     return null;
   }
 };
@@ -501,7 +275,6 @@ export const saveApplicationBeneficiary = (data, applicationId = null) => {
     const key = getApplicationKey(applicationId || getCurrentApplicationId(), STORAGE_KEYS.APPLICATION_BENEFICIARY);
     localStorage.setItem(key, JSON.stringify(data));
   } catch (error) {
-    console.error('Error saving application beneficiary to localStorage:', error);
   }
 };
 
@@ -516,7 +289,6 @@ export const loadApplicationBeneficiary = (applicationId = null) => {
     const data = localStorage.getItem(key);
     return data ? JSON.parse(data) : null;
   } catch (error) {
-    console.error('Error loading application beneficiary from localStorage:', error);
     return null;
   }
 };
@@ -548,9 +320,7 @@ export const saveInsuredCurrentViewHistory = (currentView, applicationId = null)
     
     // Сохраняем обновленный массив
     localStorage.setItem(key, JSON.stringify(viewHistory));
-    console.log('💾 [INSURED CURRENT VIEW HISTORY] Сохранено:', viewHistory);
   } catch (error) {
-    console.error('Error saving insured current view history to localStorage:', error);
   }
 };
 
@@ -567,13 +337,11 @@ export const loadInsuredCurrentViewHistory = (applicationId = null) => {
       const parsed = JSON.parse(data);
       // Проверяем, что это массив
       if (Array.isArray(parsed)) {
-        console.log('📖 [INSURED CURRENT VIEW HISTORY] Загружено:', parsed);
         return parsed;
       }
     }
     return [];
   } catch (error) {
-    console.error('Error loading insured current view history from localStorage:', error);
     return [];
   }
 };
@@ -589,12 +357,10 @@ export const loadGlobalApplicationData = (applicationId = null) => {
     const data = localStorage.getItem(key);
     if (data) {
       const parsed = JSON.parse(data);
-      console.log('📖 [GLOBAL APPLICATION DATA] Загружено:', JSON.parse(JSON.stringify(parsed)));
       return parsed;
     }
     return null;
   } catch (error) {
-    console.error('Error loading global application data from localStorage:', error);
     return null;
   }
 };
@@ -620,9 +386,7 @@ export const saveGlobalApplicationData = (globalData, applicationId = null) => {
     // чтобы не влиять на другие данные при сохранении
     
     localStorage.setItem(key, JSON.stringify(updatedData));
-    console.log('💾 [GLOBAL APPLICATION DATA] Сохранено:', JSON.parse(JSON.stringify(updatedData)));
   } catch (error) {
-    console.error('Error saving global application data to localStorage:', error);
   }
 };
 
@@ -636,7 +400,11 @@ export const updateGlobalApplicationSection = (section, sectionData, application
   try {
     // НЕ сохраняем Policyholder в global storage - полностью отказываемся от него
     if (section === 'Policyholder') {
-      console.log('⚠️ [GLOBAL STORAGE] Попытка сохранить Policyholder в global storage - игнорируем (полностью отказались от global storage для Policyholder)');
+      return;
+    }
+
+    // НЕ сохраняем Insured в global storage — для застрахованного используем только локальное хранилище
+    if (section === 'Insured') {
       return;
     }
     
@@ -644,7 +412,6 @@ export const updateGlobalApplicationSection = (section, sectionData, application
     globalData[section] = sectionData;
     saveGlobalApplicationData(globalData, applicationId || getCurrentApplicationId());
   } catch (error) {
-    console.error(`Error updating global application section ${section}:`, error);
   }
 };
 
@@ -667,9 +434,7 @@ export const saveApplicationMetadata = (applicationId, metadata) => {
       ...metadata
     };
     localStorage.setItem(key, JSON.stringify(metadataToSave));
-    console.log('💾 [APPLICATION METADATA] Сохранено:', metadataToSave);
   } catch (error) {
-    console.error('Error saving application metadata:', error);
   }
 };
 
@@ -686,7 +451,6 @@ export const loadApplicationMetadata = (applicationId) => {
     const data = localStorage.getItem(key);
     return data ? JSON.parse(data) : null;
   } catch (error) {
-    console.error('Error loading application metadata:', error);
     return null;
   }
 };
@@ -743,7 +507,6 @@ export const getAllApplications = () => {
     
     return applications;
   } catch (error) {
-    console.error('Error getting all applications:', error);
     return [];
   }
 };
@@ -769,9 +532,7 @@ export const deleteApplication = (applicationId) => {
     // Удаляем все найденные ключи
     keysToRemove.forEach(key => localStorage.removeItem(key));
     
-    console.log(`🗑️ [APPLICATION] Удалена заявка ${applicationId}`);
   } catch (error) {
-    console.error('Error deleting application:', error);
   }
 };
 
@@ -782,9 +543,7 @@ export const deleteApplication = (applicationId) => {
 export const saveAccessToken = (token) => {
   try {
     localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, token);
-    console.log('💾 [AUTH] Access token сохранен');
   } catch (error) {
-    console.error('Error saving access token:', error);
   }
 };
 
@@ -796,7 +555,6 @@ export const getAccessToken = () => {
   try {
     return localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
   } catch (error) {
-    console.error('Error getting access token:', error);
     return null;
   }
 };
@@ -808,9 +566,7 @@ export const getAccessToken = () => {
 export const saveRefreshToken = (token) => {
   try {
     localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, token);
-    console.log('💾 [AUTH] Refresh token сохранен');
   } catch (error) {
-    console.error('Error saving refresh token:', error);
   }
 };
 
@@ -822,7 +578,6 @@ export const getRefreshToken = () => {
   try {
     return localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
   } catch (error) {
-    console.error('Error getting refresh token:', error);
     return null;
   }
 };
@@ -834,9 +589,7 @@ export const getRefreshToken = () => {
 export const saveUserLogin = (login) => {
   try {
     localStorage.setItem(STORAGE_KEYS.USER_LOGIN, login);
-    console.log('💾 [AUTH] Логин пользователя сохранен:', login);
   } catch (error) {
-    console.error('Error saving user login:', error);
   }
 };
 
@@ -848,7 +601,6 @@ export const getUserLogin = () => {
   try {
     return localStorage.getItem(STORAGE_KEYS.USER_LOGIN);
   } catch (error) {
-    console.error('Error getting user login:', error);
     return null;
   }
 };
@@ -864,9 +616,7 @@ export const clearTokens = () => {
     // Также очищаем кэшированную роль и хэш токена
     localStorage.removeItem('userRole');
     localStorage.removeItem('userRoleTokenHash');
-    console.log('🗑️ [AUTH] Токены, логин и кэш роли очищены');
   } catch (error) {
-    console.error('Error clearing tokens:', error);
   }
 };
 
@@ -882,7 +632,6 @@ export const decodeJWT = (token) => {
     // JWT формат: header.payload.signature
     const parts = token.split('.');
     if (parts.length !== 3) {
-      console.error('Invalid JWT format');
       return null;
     }
     
@@ -900,7 +649,6 @@ export const decodeJWT = (token) => {
     const decoded = atob(base64);
     return JSON.parse(decoded);
   } catch (error) {
-    console.error('Error decoding JWT token:', error);
     return null;
   }
 };
@@ -929,10 +677,8 @@ export const getUserRole = () => {
     }
     
     // Если логин не соответствует известным ролям, возвращаем null
-    console.warn('⚠️ [AUTH] Неизвестный логин для определения роли:', login);
     return null;
   } catch (error) {
-    console.error('Error getting user role:', error);
     return null;
   }
 };
@@ -955,9 +701,7 @@ export const saveApplicationDataByNumber = (applicationNumber, applicationId, al
       ...allData
     };
     localStorage.setItem(key, JSON.stringify(dataToSave));
-    console.log('💾 [APPLICATION DATA BY NUMBER] Сохранено для номера:', applicationNumber);
   } catch (error) {
-    console.error('Error saving application data by number:', error);
   }
 };
 
@@ -974,7 +718,6 @@ export const loadApplicationDataByNumber = (applicationNumber) => {
     const data = localStorage.getItem(key);
     return data ? JSON.parse(data) : null;
   } catch (error) {
-    console.error('Error loading application data by number:', error);
     return null;
   }
 };
