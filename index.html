@@ -163,9 +163,18 @@ h1{
 .numline button:active{transform:scale(.9)}
 .numline button.sel{background:var(--gold);border-bottom-color:var(--gold-deep)}
 .numline button.nb{outline:4px solid var(--gold);outline-offset:2px}
-.line-caption{font-family:var(--display);font-weight:700;font-size:clamp(1.1rem,4vw,1.5rem);min-height:2.4em}
-.line-caption b{color:var(--apple)}
-.line-caption i{color:var(--leaf);font-style:normal}
+.trio{display:flex;gap:12px;justify-content:center;margin:14px 0 6px}
+.trio-cell{
+  width:min(96px,27vw);padding:10px 0 12px;border-radius:16px;background:var(--sky-soft);
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.trio-cell.mid{background:var(--gold)}
+.trio-label{font-weight:900;font-size:.8rem;color:var(--teal-deep)}
+.trio-cell.mid .trio-label{color:var(--navy)}
+.trio-num{font-family:var(--display);font-weight:700;font-size:2.3rem;line-height:1.1}
+.trio-cell:first-child .trio-num{color:var(--apple)}
+.trio-cell:last-child .trio-num{color:var(--leaf)}
+.line-caption{font-weight:800;color:var(--teal-deep);font-size:.95rem;min-height:1.4em;margin:6px 0 0}
 
 /* ── экран «Учимся»: домик (тема 4) ── */
 .learn-wrap{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:flex-start}
@@ -362,6 +371,11 @@ h1{
       </div>
       <div class="line-panel">
         <div class="numline" id="numLine"></div>
+        <div class="trio">
+          <div class="trio-cell"><span class="trio-label">⬅ перед</span><span class="trio-num" id="trioBefore">·</span></div>
+          <div class="trio-cell mid"><span class="trio-label">число</span><span class="trio-num" id="trioMid">?</span></div>
+          <div class="trio-cell"><span class="trio-label">после ➡</span><span class="trio-num" id="trioAfter">·</span></div>
+        </div>
         <p class="line-caption" id="lineCaption">Нажми на любое число — увидишь его соседей!</p>
       </div>
     </section>
@@ -622,14 +636,18 @@ function openLine(){
         x.classList.toggle('sel', i + 1 === k);
         x.classList.toggle('nb', i + 1 === k - 1 || i + 1 === k + 1);
       });
-      let text = '';
-      if(k === 1) text = '<b>1</b> — первое число! После него идёт <i>2</i>.';
-      else if(k === 10) text = 'Перед <b>10</b> стоит <i>9</i>. Десять — вершина дорожки!';
-      else text = 'Перед <b>' + k + '</b> — <i>' + (k-1) + '</i> · после — <i>' + (k+1) + '</i>';
-      $('lineCaption').innerHTML = text;
+      $('trioBefore').textContent = k > 1 ? k - 1 : '·';
+      $('trioMid').textContent = k;
+      $('trioAfter').textContent = k < 10 ? k + 1 : '·';
+      if(k === 1) $('lineCaption').textContent = 'Один — самое первое число, перед ним никого нет!';
+      else if(k === 10) $('lineCaption').textContent = 'Десять — последнее число на дорожке!';
+      else $('lineCaption').textContent = 'Скажи вслух: ' + (k-1) + ', ' + k + ', ' + (k+1) + '!';
     });
     line.appendChild(b);
   }
+  $('trioBefore').textContent = '·';
+  $('trioMid').textContent = '?';
+  $('trioAfter').textContent = '·';
   $('lineCaption').textContent = 'Нажми на любое число — увидишь его соседей!';
   show('line');
 }
