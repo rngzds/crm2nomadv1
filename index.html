@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Домики чисел</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root{
+  --sky:#C3E9F7;
+  --sky-soft:#E9F7FD;
+  --teal:#0FA3C6;
+  --teal-deep:#0B7E9A;
+  --navy:#123A4C;
+  --gold:#FFC53C;
+  --gold-deep:#E8A70F;
+  --apple:#F2545B;
+  --leaf:#58B368;
+  --white:#FFFFFF;
+  --shadow:0 6px 0 rgba(18,58,76,.12);
+  --radius:22px;
+  --display:'Comfortaa','Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --body:'Nunito','Comfortaa',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--body);
+  color:var(--navy);
+  background:var(--sky);
+  min-height:100vh;
+  overscroll-behavior:none;
+}
+button{font-family:inherit;color:inherit;border:none;cursor:pointer;background:none}
+button:focus-visible{outline:4px solid var(--teal-deep);outline-offset:3px;border-radius:14px}
+
+/* ── фон: солнце и горы ── */
+.bg-sun{
+  position:fixed;top:-70px;right:-70px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,#FFE08A 0%,var(--gold) 60%,rgba(255,197,60,0) 72%);
+  pointer-events:none;z-index:0;
+}
+.bg-mountains{position:fixed;left:0;right:0;bottom:0;width:100%;height:clamp(90px,18vh,180px);pointer-events:none;z-index:0}
+.bg-mountains svg{width:100%;height:100%;display:block}
+
+/* ── орнамент қошқар мүйіз ── */
+.ornament{
+  height:26px;flex:0 0 auto;
+  background-color:var(--teal-deep);
+  background-image:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 26"><path d="M32 24 V10 M32 10 C32 3 21 3 21 10 C21 15 28 15 28 10 M32 10 C32 3 43 3 43 10 C43 15 36 15 36 10" fill="none" stroke="%23FFC53C" stroke-width="2.6" stroke-linecap="round"/></svg>');
+  background-repeat:repeat-x;background-size:64px 26px;background-position:center;
+}
+
+#app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ── верхняя панель ── */
+.topbar{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;background:var(--teal);color:var(--white);
+}
+.topbar .brand{font-family:var(--display);font-weight:700;font-size:1.15rem;letter-spacing:.02em;margin-right:auto}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;
+  font-weight:900;font-size:1.05rem;color:var(--white);
+}
+.icon-btn{
+  width:46px;height:46px;border-radius:50%;font-size:1.3rem;line-height:1;
+  background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;
+}
+.icon-btn:active{transform:scale(.92)}
+
+main{
+  flex:1;width:100%;max-width:880px;margin:0 auto;
+  padding:20px 16px calc(clamp(90px,18vh,180px) + 20px);
+}
+.screen{display:none;animation:appear .25s ease-out}
+.screen.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+h1{
+  font-family:var(--display);font-weight:700;text-wrap:balance;
+  font-size:clamp(1.9rem,6vw,3rem);text-align:center;margin:.4em 0 .1em;color:var(--navy);
+}
+.subtitle{text-align:center;font-weight:800;font-size:clamp(1rem,3vw,1.3rem);color:var(--teal-deep);margin:0 0 1.4em}
+
+/* ── большие карточки-кнопки ── */
+.mode-cards{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+.mode-card{
+  flex:1 1 240px;max-width:330px;min-height:170px;
+  background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  font-family:var(--display);font-weight:700;font-size:1.5rem;color:var(--navy);
+  border-bottom:6px solid var(--gold);
+  transition:transform .12s ease;
+}
+.mode-card .big{font-size:3rem;line-height:1}
+.mode-card small{font-family:var(--body);font-weight:800;font-size:.85rem;color:var(--teal-deep)}
+.mode-card:active{transform:scale(.96)}
+
+/* ── выбор числа ── */
+.numgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:14px;max-width:560px;margin:0 auto}
+.numbtn{
+  background:var(--white);border-radius:18px;box-shadow:var(--shadow);
+  min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-family:var(--display);font-weight:700;font-size:2.1rem;color:var(--navy);
+  border-bottom:5px solid var(--teal);transition:transform .12s ease;
+}
+.numbtn:active{transform:scale(.93)}
+.numbtn .stars{font-size:.8rem;letter-spacing:1px;min-height:1em}
+.numbtn.mix{grid-column:1/-1;font-size:1.3rem;min-height:64px;border-bottom-color:var(--gold);flex-direction:row;gap:10px}
+
+.back-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.back-btn{
+  background:var(--white);border-radius:999px;box-shadow:var(--shadow);
+  padding:10px 20px;font-weight:900;font-size:1.05rem;color:var(--teal-deep);
+}
+.back-btn:active{transform:scale(.95)}
+.screen-title{font-family:var(--display);font-weight:700;font-size:1.4rem;margin:0}
+
+/* ── экран «Учимся» ── */
+.learn-wrap{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:flex-start}
+.house{width:190px;flex:0 0 auto;filter:drop-shadow(0 6px 0 rgba(18,58,76,.12))}
+.house .roof{
+  width:0;height:0;margin:0 auto;
+  border-left:95px solid transparent;border-right:95px solid transparent;
+  border-bottom:64px solid var(--gold);position:relative;
+}
+.house .roof span{
+  position:absolute;left:50%;top:22px;transform:translateX(-50%);
+  font-family:var(--display);font-weight:700;font-size:1.7rem;color:var(--navy);
+}
+.house .rows{background:var(--white);border-radius:0 0 14px 14px;padding:8px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.house-row{
+  display:grid;grid-template-columns:1fr 1fr;border-radius:10px;overflow:hidden;
+  background:var(--sky-soft);font-family:var(--display);font-weight:700;font-size:1.2rem;
+  width:100%;padding:0;
+}
+.house-row span{padding:7px 0;text-align:center}
+.house-row span:first-child{border-right:2px dashed rgba(15,163,198,.4)}
+.house-row.on{background:var(--gold);}
+.house-row:active{transform:scale(.97)}
+
+.split-panel{flex:1 1 300px;max-width:430px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;text-align:center}
+.apples{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;font-size:clamp(1.7rem,6vw,2.5rem);min-height:2.6em;align-items:center}
+.apples .gap{width:14px;align-self:stretch;border-left:4px dotted var(--teal);margin:0 4px}
+.apples span{transition:transform .2s ease}
+.split-caption{font-family:var(--display);font-weight:700;font-size:clamp(1.3rem,5vw,1.9rem);margin:12px 0 4px}
+.split-caption b{color:var(--apple)}
+.split-caption i{color:var(--leaf);font-style:normal}
+.split-controls{display:flex;justify-content:center;gap:16px;margin-top:12px}
+.arrow-btn{
+  width:64px;height:64px;border-radius:50%;background:var(--teal);color:var(--white);
+  font-size:1.8rem;box-shadow:var(--shadow);display:inline-flex;align-items:center;justify-content:center;
+}
+.arrow-btn:disabled{opacity:.35;cursor:default}
+.arrow-btn:not(:disabled):active{transform:scale(.9)}
+.hint-line{font-weight:800;color:var(--teal-deep);font-size:.95rem;margin-top:12px}
+
+/* ── экран «Играем» ── */
+.progress{display:flex;justify-content:center;gap:8px;margin:6px 0 18px}
+.dot{width:16px;height:16px;border-radius:50%;background:rgba(18,58,76,.15)}
+.dot.ok{background:var(--leaf)}
+.dot.now{background:var(--gold);transform:scale(1.25)}
+.task-card{
+  background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:22px 18px;text-align:center;max-width:560px;margin:0 auto;
+}
+.task-card.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.task-prompt{font-weight:900;font-size:clamp(1.1rem,4vw,1.4rem);margin:0 0 14px}
+.task-visual{font-size:clamp(1.7rem,6vw,2.4rem);min-height:2.4em;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}
+.task-visual .box{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:1.6em;height:1.6em;border-radius:14px;background:var(--sky-soft);
+  border:3px dashed var(--teal);font-family:var(--display);font-weight:700;
+}
+.task-eq{font-family:var(--display);font-weight:700;font-size:clamp(2rem,8vw,3rem);display:flex;justify-content:center;align-items:center;gap:12px;margin:8px 0}
+.mini-house{display:inline-block;width:120px;margin:4px auto}
+.mini-house .roof{border-left:60px solid transparent;border-right:60px solid transparent;border-bottom:44px solid var(--gold);width:0;margin:0 auto;position:relative}
+.mini-house .roof span{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-family:var(--display);font-weight:700;font-size:1.3rem}
+.mini-house .row1{
+  display:grid;grid-template-columns:1fr 1fr;background:var(--sky-soft);
+  border-radius:0 0 12px 12px;font-family:var(--display);font-weight:700;font-size:1.5rem;
+}
+.mini-house .row1 span{padding:10px 0;text-align:center}
+.mini-house .row1 span:first-child{border-right:2px dashed rgba(15,163,198,.4)}
+.mini-house .row1 .q{color:var(--teal-deep)}
+.answers{display:flex;justify-content:center;gap:14px;margin-top:20px;flex-wrap:wrap}
+.ans-btn{
+  min-width:84px;min-height:72px;border-radius:20px;background:var(--sky-soft);
+  font-family:var(--display);font-weight:700;font-size:2rem;color:var(--navy);
+  border-bottom:5px solid var(--teal);transition:transform .12s ease;
+}
+.ans-btn:active{transform:scale(.93)}
+.ans-btn.good{background:var(--leaf);color:var(--white);border-bottom-color:#3E8F4E}
+.ans-btn.bad{background:#F8C9CC;border-bottom-color:var(--apple);opacity:.6}
+.ans-btn:disabled{cursor:default}
+.praise{
+  position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);
+  font-family:var(--display);font-weight:700;font-size:clamp(2.2rem,9vw,3.6rem);
+  color:var(--teal-deep);text-shadow:0 3px 0 var(--white);opacity:0;pointer-events:none;z-index:20;
+}
+.praise.pop{animation:praisePop 1s ease forwards}
+@keyframes praisePop{
+  10%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}
+  30%{transform:translate(-50%,-50%) scale(1)}
+  80%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-60%) scale(1)}
+}
+
+/* ── результат ── */
+.result-card{
+  background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);
+  max-width:460px;margin:0 auto;padding:28px 20px;text-align:center;
+}
+.result-stars{font-size:clamp(2.6rem,11vw,4rem);letter-spacing:.1em;margin:10px 0}
+.result-text{font-weight:900;font-size:1.25rem;margin:0 0 4px}
+.result-sub{font-weight:800;color:var(--teal-deep);margin:0 0 18px}
+.result-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.cta{
+  background:var(--teal);color:var(--white);border-radius:999px;
+  padding:14px 26px;font-weight:900;font-size:1.1rem;box-shadow:var(--shadow);
+}
+.cta.alt{background:var(--gold);color:var(--navy)}
+.cta:active{transform:scale(.95)}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="bg-sun"></div>
+<div class="bg-mountains" aria-hidden="true">
+  <svg viewBox="0 0 900 160" preserveAspectRatio="none">
+    <path d="M0 160 L110 70 L190 130 L300 40 L410 140 L520 60 L640 135 L750 55 L900 150 L900 160 Z" fill="#9ED4EA"/>
+    <path d="M0 160 L80 120 L200 155 L330 95 L460 160 L600 105 L730 158 L830 115 L900 160 Z" fill="#7FC4E0"/>
+    <path d="M300 40 L330 65 L270 65 Z M750 55 L778 78 L722 78 Z" fill="#FFFFFF"/>
+  </svg>
+</div>
+
+<div id="app">
+  <div class="ornament" aria-hidden="true"></div>
+  <div class="topbar">
+    <span class="brand">🏠 Домики чисел</span>
+    <span class="chip" id="starChip" title="Твои звёзды">⭐ <span id="starCount">0</span></span>
+    <button class="icon-btn" id="soundBtn" aria-label="Звук включить или выключить">🔊</button>
+  </div>
+
+  <main>
+    <!-- Главная -->
+    <section class="screen active" id="screen-home">
+      <h1>Состав числа</h1>
+      <p class="subtitle">учимся считать от 1 до 10 · для тебя, дружок! 🌷</p>
+      <div class="mode-cards">
+        <button class="mode-card" data-go="learn">
+          <span class="big">📖</span>
+          Учимся
+          <small>смотрим, как число живёт в домике</small>
+        </button>
+        <button class="mode-card" data-go="play">
+          <span class="big">🎮</span>
+          Играем
+          <small>решаем задания и собираем звёзды</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- Выбор числа -->
+    <section class="screen" id="screen-picker">
+      <div class="back-row">
+        <button class="back-btn" data-back="home">← Назад</button>
+        <h2 class="screen-title" id="pickerTitle">Выбери число</h2>
+      </div>
+      <div class="numgrid" id="numGrid"></div>
+    </section>
+
+    <!-- Учимся -->
+    <section class="screen" id="screen-learn">
+      <div class="back-row">
+        <button class="back-btn" data-back="picker">← Назад</button>
+        <h2 class="screen-title" id="learnTitle">Число 5</h2>
+      </div>
+      <div class="learn-wrap">
+        <div class="house" id="houseBig" aria-label="Домик числа"></div>
+        <div class="split-panel">
+          <div class="apples" id="appleRow" aria-live="polite"></div>
+          <p class="split-caption" id="splitCaption"></p>
+          <div class="split-controls">
+            <button class="arrow-btn" id="splitLeft" aria-label="Передвинуть яблоко влево">◀</button>
+            <button class="arrow-btn" id="splitRight" aria-label="Передвинуть яблоко вправо">▶</button>
+          </div>
+          <p class="hint-line">Жми стрелки или строчки домика — яблоки будут делиться!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Играем -->
+    <section class="screen" id="screen-play">
+      <div class="back-row">
+        <button class="back-btn" data-back="picker">← Назад</button>
+        <h2 class="screen-title" id="playTitle">Число 5</h2>
+      </div>
+      <div class="progress" id="progressDots"></div>
+      <div class="task-card" id="taskCard">
+        <p class="task-prompt" id="taskPrompt"></p>
+        <div id="taskBody"></div>
+        <div class="answers" id="answerRow"></div>
+      </div>
+    </section>
+
+    <!-- Результат -->
+    <section class="screen" id="screen-result">
+      <div class="result-card">
+        <div class="result-stars" id="resultStars">⭐⭐⭐</div>
+        <p class="result-text" id="resultText">Молодец!</p>
+        <p class="result-sub" id="resultSub"></p>
+        <div class="result-actions">
+          <button class="cta" id="againBtn">🔁 Ещё раз</button>
+          <button class="cta alt" id="otherBtn">🔢 Другое число</button>
+          <button class="cta alt" id="homeBtn">🏠 Домой</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="ornament" aria-hidden="true"></div>
+</div>
+
+<div class="praise" id="praise"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+'use strict';
+/* ───────── состояние и хранилище ───────── */
+const store = {
+  get(key, fallback){ try{ const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); }catch(e){ return fallback; } },
+  set(key, value){ try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){} }
+};
+const state = {
+  mode: 'learn',           // learn | play
+  n: 5,                    // текущее число
+  mix: false,              // режим «микс» в игре
+  split: 1,                // разбиение в «Учимся»
+  sound: store.get('dc_sound', true),
+  stars: store.get('dc_stars', 0),
+  best: store.get('dc_best', {}),   // лучший результат раунда по числам, ключ '3'..'10' и 'mix'
+  round: null              // текущий раунд игры
+};
+const ROUND_LEN = 8;
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const $ = id => document.getElementById(id);
+const screens = ['home','picker','learn','play','result'];
+function show(name){
+  screens.forEach(s => $('screen-'+s).classList.toggle('active', s === name));
+  window.scrollTo(0,0);
+}
+
+/* ───────── звук ───────── */
+let audioCtx = null;
+function tone(freq, dur, delay, type, vol){
+  if(!state.sound) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audioCtx.currentTime + (delay || 0);
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.18, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g).connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.05);
+  }catch(e){}
+}
+const sfx = {
+  click(){ tone(600, .09); },
+  ok(){ tone(660, .12); tone(880, .16, .1); },
+  no(){ tone(196, .2, 0, 'square', .08); },
+  win(){ [523,659,784,1047].forEach((f,i)=>tone(f, .18, i*.13, 'triangle', .16)); }
+};
+function updateSoundBtn(){ $('soundBtn').textContent = state.sound ? '🔊' : '🔇'; }
+$('soundBtn').addEventListener('click', () => {
+  state.sound = !state.sound; store.set('dc_sound', state.sound);
+  updateSoundBtn(); sfx.click();
+});
+
+/* ───────── звёзды ───────── */
+function addStars(k){
+  state.stars += k; store.set('dc_stars', state.stars);
+  $('starCount').textContent = state.stars;
+}
+$('starCount').textContent = state.stars;
+
+/* ───────── навигация ───────── */
+document.querySelectorAll('.mode-card').forEach(btn => btn.addEventListener('click', () => {
+  sfx.click();
+  state.mode = btn.dataset.go;
+  openPicker();
+}));
+document.querySelectorAll('[data-back]').forEach(btn => btn.addEventListener('click', () => {
+  sfx.click();
+  const to = btn.dataset.back;
+  if(to === 'picker') openPicker(); else show(to);
+}));
+
+/* ───────── выбор числа ───────── */
+function bestStarsFor(key){
+  const score = state.best[key];
+  if(score === undefined) return '';
+  const s = starsForScore(score);
+  return '⭐'.repeat(s) || '·';
+}
+function openPicker(){
+  $('pickerTitle').textContent = state.mode === 'learn' ? 'Учимся: выбери число' : 'Играем: выбери число';
+  const grid = $('numGrid');
+  grid.innerHTML = '';
+  for(let n = 2; n <= 10; n++){
+    const b = document.createElement('button');
+    b.className = 'numbtn';
+    b.innerHTML = '<span>' + n + '</span><span class="stars">' + (state.mode === 'play' ? bestStarsFor(String(n)) : '') + '</span>';
+    b.addEventListener('click', () => { sfx.click(); state.n = n; state.mix = false; startMode(); });
+    grid.appendChild(b);
+  }
+  if(state.mode === 'play'){
+    const mix = document.createElement('button');
+    mix.className = 'numbtn mix';
+    mix.innerHTML = '🎲 Все числа вперемешку <span class="stars">' + bestStarsFor('mix') + '</span>';
+    mix.addEventListener('click', () => { sfx.click(); state.mix = true; startMode(); });
+    grid.appendChild(mix);
+  }
+  show('picker');
+}
+function startMode(){
+  if(state.mode === 'learn') openLearn(); else startRound();
+}
+
+/* ───────── режим «Учимся» ───────── */
+function openLearn(){
+  state.split = 1;
+  $('learnTitle').textContent = 'Число ' + state.n;
+  renderLearn();
+  show('learn');
+}
+function renderLearn(){
+  const n = state.n, s = state.split;
+  // домик
+  const house = $('houseBig');
+  let rows = '';
+  for(let a = 1; a <= n - 1; a++){
+    rows += '<button class="house-row' + (a === s ? ' on' : '') + '" data-a="' + a + '">' +
+            '<span>' + a + '</span><span>' + (n - a) + '</span></button>';
+  }
+  house.innerHTML = '<div class="roof"><span>' + n + '</span></div><div class="rows">' + rows + '</div>';
+  house.querySelectorAll('.house-row').forEach(r => r.addEventListener('click', () => {
+    sfx.click(); state.split = +r.dataset.a; renderLearn();
+  }));
+  // яблоки
+  let apples = '';
+  for(let i = 0; i < s; i++) apples += '<span>🍎</span>';
+  apples += '<span class="gap" aria-hidden="true"></span>';
+  for(let i = 0; i < n - s; i++) apples += '<span>🍏</span>';
+  $('appleRow').innerHTML = apples;
+  $('splitCaption').innerHTML = n + ' — это <b>' + s + '</b> и <i>' + (n - s) + '</i>';
+  $('splitLeft').disabled = (s <= 1);
+  $('splitRight').disabled = (s >= n - 1);
+}
+$('splitLeft').addEventListener('click', () => { if(state.split > 1){ sfx.click(); state.split--; renderLearn(); } });
+$('splitRight').addEventListener('click', () => { if(state.split < state.n - 1){ sfx.click(); state.split++; renderLearn(); } });
+
+/* ───────── режим «Играем» ───────── */
+const PRAISE = ['Молодец!','Отлично!','Здорово!','Супер!','Верно!','Умница!','Так держать!'];
+const rand = m => Math.floor(Math.random() * m);
+function pickN(){ return state.mix ? 2 + rand(9) : state.n; }
+
+function makeQuestion(){
+  const n = pickN();
+  const a = 1 + rand(n - 1);        // видимая часть, 1..n-1
+  const answer = n - a;
+  const kinds = ['house','hidden','sum'];
+  const kind = kinds[rand(kinds.length)];
+  // варианты ответов: правильный + 2 непохожих
+  const opts = new Set([answer]);
+  while(opts.size < 3){
+    let d = answer + (rand(2) ? 1 : -1) * (1 + rand(2));
+    if(d < 0 || d > 10) d = rand(11);
+    opts.add(d);
+  }
+  return { n, a, answer, kind, options: [...opts].sort((x,y)=>x-y) };
+}
+function startRound(){
+  state.round = { qs: Array.from({length: ROUND_LEN}, makeQuestion), i: 0, score: 0, firstTry: true };
+  $('playTitle').textContent = state.mix ? 'Все числа' : 'Число ' + state.n;
+  show('play');
+  renderQuestion();
+}
+function renderDots(){
+  const r = state.round;
+  $('progressDots').innerHTML = r.qs.map((q,i) =>
+    '<span class="dot' + (i < r.i ? ' ok' : i === r.i ? ' now' : '') + '"></span>').join('');
+}
+function renderQuestion(){
+  const r = state.round;
+  r.firstTry = true;
+  renderDots();
+  const q = r.qs[r.i];
+  const body = $('taskBody');
+  if(q.kind === 'house'){
+    $('taskPrompt').textContent = q.n + ' — это ' + q.a + ' и сколько?';
+    body.innerHTML =
+      '<div class="mini-house"><div class="roof"><span>' + q.n + '</span></div>' +
+      '<div class="row1"><span>' + q.a + '</span><span class="q">?</span></div></div>';
+  } else if(q.kind === 'hidden'){
+    $('taskPrompt').textContent = 'Всего ' + q.n + ' яблок. Сколько спряталось под юртой?';
+    let vis = '';
+    for(let i = 0; i < q.a; i++) vis += '<span>🍎</span>';
+    body.innerHTML = '<div class="task-visual">' + vis + '<span class="box">⛺</span></div>';
+  } else {
+    $('taskPrompt').textContent = 'Сколько нужно добавить?';
+    body.innerHTML = '<div class="task-eq"><span>' + q.a + '</span><span>+</span>' +
+      '<span class="box" style="min-width:1.4em;height:1.4em;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;background:var(--sky-soft);border:3px dashed var(--teal)">?</span>' +
+      '<span>=</span><span>' + q.n + '</span></div>';
+  }
+  const row = $('answerRow');
+  row.innerHTML = '';
+  q.options.forEach(v => {
+    const b = document.createElement('button');
+    b.className = 'ans-btn';
+    b.textContent = v;
+    b.addEventListener('click', () => onAnswer(b, v, q));
+    row.appendChild(b);
+  });
+}
+function praise(text, color){
+  const p = $('praise');
+  p.textContent = text;
+  p.style.color = color || 'var(--teal-deep)';
+  p.classList.remove('pop');
+  void p.offsetWidth;
+  p.classList.add('pop');
+}
+function onAnswer(btn, v, q){
+  const r = state.round;
+  if(v === q.answer){
+    btn.classList.add('good');
+    $('answerRow').querySelectorAll('button').forEach(b => b.disabled = true);
+    if(r.firstTry) r.score++;
+    sfx.ok();
+    praise(PRAISE[rand(PRAISE.length)]);
+    setTimeout(() => {
+      r.i++;
+      if(r.i >= r.qs.length) finishRound(); else renderQuestion();
+    }, REDUCED ? 500 : 950);
+  } else {
+    r.firstTry = false;
+    btn.classList.add('bad');
+    btn.disabled = true;
+    sfx.no();
+    praise('Попробуй ещё!', 'var(--apple)');
+    const card = $('taskCard');
+    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+  }
+}
+function starsForScore(score){
+  if(score >= ROUND_LEN) return 3;
+  if(score >= ROUND_LEN - 2) return 2;
+  if(score >= ROUND_LEN / 2) return 1;
+  return 0;
+}
+function finishRound(){
+  const r = state.round;
+  const s = starsForScore(r.score);
+  const key = state.mix ? 'mix' : String(state.n);
+  if((state.best[key] || 0) < r.score){ state.best[key] = r.score; store.set('dc_best', state.best); }
+  addStars(r.score);
+  $('resultStars').textContent = s > 0 ? '⭐'.repeat(s) : '🌱';
+  $('resultText').textContent = s === 3 ? 'Идеально! Ты звезда!' : s === 2 ? 'Молодец! Почти всё верно!' : s === 1 ? 'Хорошо! Продолжай тренироваться!' : 'Ничего страшного — попробуй ещё раз!';
+  $('resultSub').textContent = 'Верных с первого раза: ' + r.score + ' из ' + ROUND_LEN + ' · +' + r.score + ' ⭐';
+  show('result');
+  if(s >= 1){ sfx.win(); confetti(); }
+}
+$('againBtn').addEventListener('click', () => { sfx.click(); startRound(); });
+$('otherBtn').addEventListener('click', () => { sfx.click(); openPicker(); });
+$('homeBtn').addEventListener('click', () => { sfx.click(); show('home'); });
+
+/* ───────── конфетти ───────── */
+function confetti(){
+  if(REDUCED) return;
+  const cv = $('confetti');
+  const ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const colors = ['#FFC53C','#0FA3C6','#F2545B','#58B368','#FFFFFF'];
+  const parts = Array.from({length: 120}, () => ({
+    x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5,
+    r: 4 + Math.random() * 6, c: colors[rand(colors.length)],
+    vy: 2 + Math.random() * 3, vx: -1.5 + Math.random() * 3, rot: Math.random() * Math.PI, vr: -.1 + Math.random() * .2
+  }));
+  const t0 = performance.now();
+  (function frame(t){
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    parts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      ctx.restore();
+    });
+    if(t - t0 < 2800) requestAnimationFrame(frame);
+    else ctx.clearRect(0, 0, cv.width, cv.height);
+  })(t0);
+}
+
+updateSoundBtn();
+</script>
+</body>
+</html>
