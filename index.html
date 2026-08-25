@@ -81,22 +81,40 @@ main{
 
 h1{
   font-family:var(--display);font-weight:700;text-wrap:balance;
-  font-size:clamp(1.9rem,6vw,3rem);text-align:center;margin:.4em 0 .1em;color:var(--navy);
+  font-size:clamp(1.9rem,6vw,2.7rem);text-align:center;margin:.3em 0 .1em;color:var(--navy);
 }
-.subtitle{text-align:center;font-weight:800;font-size:clamp(1rem,3vw,1.3rem);color:var(--teal-deep);margin:0 0 1.4em}
+.subtitle{text-align:center;font-weight:800;font-size:clamp(1rem,3vw,1.2rem);color:var(--teal-deep);margin:0 0 1.2em}
 
-/* ── большие карточки-кнопки ── */
+/* ── дорожка из пяти тем ── */
+.topic-list{display:flex;flex-direction:column;gap:14px;max-width:560px;margin:0 auto}
+.topic-card{
+  display:flex;align-items:center;gap:14px;text-align:left;
+  background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:14px 18px;border-bottom:5px solid var(--teal);transition:transform .12s ease;
+}
+.topic-card:active{transform:scale(.97)}
+.topic-num{
+  flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:var(--gold);
+  font-family:var(--display);font-weight:700;font-size:1.5rem;
+  display:flex;align-items:center;justify-content:center;
+}
+.topic-info{flex:1;min-width:0}
+.topic-title{font-family:var(--display);font-weight:700;font-size:1.15rem}
+.topic-sub{font-weight:800;font-size:.85rem;color:var(--teal-deep)}
+.topic-stars{flex:0 0 auto;font-size:.95rem;min-width:1em;text-align:right}
+
+/* ── карточки режимов (Учимся / Играем) ── */
 .mode-cards{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
 .mode-card{
-  flex:1 1 240px;max-width:330px;min-height:170px;
+  flex:1 1 240px;max-width:330px;min-height:150px;
   background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
   font-family:var(--display);font-weight:700;font-size:1.5rem;color:var(--navy);
   border-bottom:6px solid var(--gold);
   transition:transform .12s ease;
 }
-.mode-card .big{font-size:3rem;line-height:1}
-.mode-card small{font-family:var(--body);font-weight:800;font-size:.85rem;color:var(--teal-deep)}
+.mode-card .big{font-size:2.7rem;line-height:1}
+.mode-card small{font-family:var(--body);font-weight:800;font-size:.85rem;color:var(--teal-deep);text-align:center;padding:0 10px}
 .mode-card:active{transform:scale(.96)}
 
 /* ── выбор числа ── */
@@ -119,7 +137,37 @@ h1{
 .back-btn:active{transform:scale(.95)}
 .screen-title{font-family:var(--display);font-weight:700;font-size:1.4rem;margin:0}
 
-/* ── экран «Учимся» ── */
+/* ── тема 1: считаем нажатиями ── */
+.count-panel{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);max-width:560px;margin:0 auto;padding:20px;text-align:center}
+.count-big{font-family:var(--display);font-weight:700;font-size:3.2rem;min-height:1.2em;color:var(--teal-deep)}
+.tap-field{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px 0}
+.tap-apple{position:relative;font-size:2.6rem;line-height:1;transition:transform .15s ease}
+.tap-apple:active{transform:scale(1.15)}
+.tap-apple .badge{
+  display:none;position:absolute;top:-8px;right:-10px;width:24px;height:24px;border-radius:50%;
+  background:var(--gold);font-family:var(--body);font-weight:900;font-size:.8rem;color:var(--navy);
+  align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(18,58,76,.15);
+}
+.tap-apple.counted .badge{display:flex}
+.tap-apple.counted{transform:translateY(-4px)}
+
+/* ── тема 2: числовая дорожка ── */
+.line-panel{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);max-width:640px;margin:0 auto;padding:20px;text-align:center}
+.numline{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 14px}
+.numline button{
+  width:54px;height:54px;border-radius:50%;background:var(--sky-soft);
+  font-family:var(--display);font-weight:700;font-size:1.4rem;
+  border-bottom:4px solid var(--teal);box-shadow:0 3px 0 rgba(18,58,76,.1);
+  transition:transform .12s ease;
+}
+.numline button:active{transform:scale(.9)}
+.numline button.sel{background:var(--gold);border-bottom-color:var(--gold-deep)}
+.numline button.nb{outline:4px solid var(--gold);outline-offset:2px}
+.line-caption{font-family:var(--display);font-weight:700;font-size:clamp(1.1rem,4vw,1.5rem);min-height:2.4em}
+.line-caption b{color:var(--apple)}
+.line-caption i{color:var(--leaf);font-style:normal}
+
+/* ── экран «Учимся»: домик (тема 4) ── */
 .learn-wrap{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:flex-start}
 .house{width:190px;flex:0 0 auto;filter:drop-shadow(0 6px 0 rgba(18,58,76,.12))}
 .house .roof{
@@ -158,7 +206,7 @@ h1{
 .arrow-btn:not(:disabled):active{transform:scale(.9)}
 .hint-line{font-weight:800;color:var(--teal-deep);font-size:.95rem;margin-top:12px}
 
-/* ── экран «Играем» ── */
+/* ── общий экран игры ── */
 .progress{display:flex;justify-content:center;gap:8px;margin:6px 0 18px}
 .dot{width:16px;height:16px;border-radius:50%;background:rgba(18,58,76,.15)}
 .dot.ok{background:var(--leaf)}
@@ -176,7 +224,17 @@ h1{
   min-width:1.6em;height:1.6em;border-radius:14px;background:var(--sky-soft);
   border:3px dashed var(--teal);font-family:var(--display);font-weight:700;
 }
-.task-eq{font-family:var(--display);font-weight:700;font-size:clamp(2rem,8vw,3rem);display:flex;justify-content:center;align-items:center;gap:12px;margin:8px 0}
+.task-eq{font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,7vw,2.8rem);display:flex;justify-content:center;align-items:center;gap:12px;margin:8px 0;flex-wrap:wrap}
+.task-eq .box{
+  display:inline-flex;align-items:center;justify-content:center;min-width:1.4em;height:1.4em;
+  border-radius:14px;background:var(--sky-soft);border:3px dashed var(--teal);
+}
+.duo{display:flex;gap:14px;justify-content:center;align-items:stretch;margin:6px 0}
+.duo .side{
+  flex:1;max-width:180px;min-height:96px;background:var(--sky-soft);border-radius:16px;padding:10px;
+  font-size:1.5rem;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:flex-start;
+}
+.duo .vs{align-self:center;font-family:var(--display);font-weight:700;font-size:1.4rem;color:var(--teal-deep)}
 .mini-house{display:inline-block;width:120px;margin:4px auto}
 .mini-house .roof{border-left:60px solid transparent;border-right:60px solid transparent;border-bottom:44px solid var(--gold);width:0;margin:0 auto;position:relative}
 .mini-house .roof span{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-family:var(--display);font-weight:700;font-size:1.3rem}
@@ -191,8 +249,9 @@ h1{
 .ans-btn{
   min-width:84px;min-height:72px;border-radius:20px;background:var(--sky-soft);
   font-family:var(--display);font-weight:700;font-size:2rem;color:var(--navy);
-  border-bottom:5px solid var(--teal);transition:transform .12s ease;
+  border-bottom:5px solid var(--teal);transition:transform .12s ease;padding:6px 14px;
 }
+.ans-btn.txt{font-family:var(--body);font-weight:900;font-size:1.05rem;min-width:110px}
 .ans-btn:active{transform:scale(.93)}
 .ans-btn.good{background:var(--leaf);color:var(--white);border-bottom-color:#3E8F4E}
 .ans-btn.bad{background:#F8C9CC;border-bottom-color:var(--apple);opacity:.6}
@@ -252,34 +311,71 @@ h1{
   </div>
 
   <main>
-    <!-- Главная -->
+    <!-- Главная: дорожка из пяти тем -->
     <section class="screen active" id="screen-home">
-      <h1>Состав числа</h1>
-      <p class="subtitle">учимся считать от 1 до 10 · для тебя, дружок! 🌷</p>
+      <h1>Учимся считать</h1>
+      <p class="subtitle">пять шагов от 1 до 10 — иди по порядку! 🌷</p>
+      <div class="topic-list" id="topicList"></div>
+    </section>
+
+    <!-- Меню темы: Учимся / Играем -->
+    <section class="screen" id="screen-submenu">
+      <div class="back-row">
+        <button class="back-btn" data-back="home">← Назад</button>
+        <h2 class="screen-title" id="submenuTitle"></h2>
+      </div>
       <div class="mode-cards">
-        <button class="mode-card" data-go="learn">
+        <button class="mode-card" id="submenuLearn">
           <span class="big">📖</span>
           Учимся
-          <small>смотрим, как число живёт в домике</small>
+          <small id="submenuLearnSub"></small>
         </button>
-        <button class="mode-card" data-go="play">
+        <button class="mode-card" id="submenuPlay">
           <span class="big">🎮</span>
           Играем
-          <small>решаем задания и собираем звёзды</small>
+          <small id="submenuPlaySub"></small>
         </button>
       </div>
     </section>
 
-    <!-- Выбор числа -->
+    <!-- Тема 1 · Учимся: считаем нажатиями -->
+    <section class="screen" id="screen-count">
+      <div class="back-row">
+        <button class="back-btn" data-back="submenu">← Назад</button>
+        <h2 class="screen-title">Нажимай и считай!</h2>
+      </div>
+      <div class="count-panel">
+        <div class="count-big" id="countBig">0</div>
+        <div class="tap-field" id="tapField"></div>
+        <p class="hint-line" id="countHint">Нажимай на каждый предмет по одному разу и считай вслух!</p>
+        <div class="result-actions" style="margin-top:14px">
+          <button class="cta" id="countAgain">🔁 Ещё!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Тема 2 · Учимся: числовая дорожка -->
+    <section class="screen" id="screen-line">
+      <div class="back-row">
+        <button class="back-btn" data-back="submenu">← Назад</button>
+        <h2 class="screen-title">Соседи числа</h2>
+      </div>
+      <div class="line-panel">
+        <div class="numline" id="numLine"></div>
+        <p class="line-caption" id="lineCaption">Нажми на любое число — увидишь его соседей!</p>
+      </div>
+    </section>
+
+    <!-- Тема 4: выбор числа -->
     <section class="screen" id="screen-picker">
       <div class="back-row">
-        <button class="back-btn" data-back="home">← Назад</button>
+        <button class="back-btn" data-back="submenu">← Назад</button>
         <h2 class="screen-title" id="pickerTitle">Выбери число</h2>
       </div>
       <div class="numgrid" id="numGrid"></div>
     </section>
 
-    <!-- Учимся -->
+    <!-- Тема 4 · Учимся: домик -->
     <section class="screen" id="screen-learn">
       <div class="back-row">
         <button class="back-btn" data-back="picker">← Назад</button>
@@ -299,11 +395,11 @@ h1{
       </div>
     </section>
 
-    <!-- Играем -->
+    <!-- Игра (общая для всех тем) -->
     <section class="screen" id="screen-play">
       <div class="back-row">
-        <button class="back-btn" data-back="picker">← Назад</button>
-        <h2 class="screen-title" id="playTitle">Число 5</h2>
+        <button class="back-btn" id="playBack">← Назад</button>
+        <h2 class="screen-title" id="playTitle"></h2>
       </div>
       <div class="progress" id="progressDots"></div>
       <div class="task-card" id="taskCard">
@@ -321,7 +417,6 @@ h1{
         <p class="result-sub" id="resultSub"></p>
         <div class="result-actions">
           <button class="cta" id="againBtn">🔁 Ещё раз</button>
-          <button class="cta alt" id="otherBtn">🔢 Другое число</button>
           <button class="cta alt" id="homeBtn">🏠 Домой</button>
         </div>
       </div>
@@ -341,20 +436,28 @@ const store = {
   set(key, value){ try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){} }
 };
 const state = {
-  mode: 'learn',           // learn | play
-  n: 5,                    // текущее число
-  mix: false,              // режим «микс» в игре
-  split: 1,                // разбиение в «Учимся»
+  topic: 1,                // 1..5
+  n: 5, mix: false,        // для темы 4
+  split: 1,
   sound: store.get('dc_sound', true),
   stars: store.get('dc_stars', 0),
-  best: store.get('dc_best', {}),   // лучший результат раунда по числам, ключ '3'..'10' и 'mix'
-  round: null              // текущий раунд игры
+  best: store.get('dc_best', {}),   // лучшие результаты: 't1','t2','t3','t5','mix','2'..'10'
+  round: null
 };
 const ROUND_LEN = 8;
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+const rand = m => Math.floor(Math.random() * m);
 const $ = id => document.getElementById(id);
-const screens = ['home','picker','learn','play','result'];
+
+const TOPICS = {
+  1: { icon:'🔢', title:'Считаем до 10',  sub:'сколько всего предметов?',        key:'t1' },
+  2: { icon:'🚶', title:'Соседи числа',   sub:'что перед, что после?',           key:'t2' },
+  3: { icon:'⚖️', title:'Сравниваем',     sub:'где больше, где меньше?',         key:'t3' },
+  4: { icon:'🏠', title:'Состав числа',   sub:'домики: 7 — это 3 и 4',           key:'t4' },
+  5: { icon:'➕', title:'Плюс и минус',   sub:'складываем и вычитаем до 10',     key:'t5' }
+};
+
+const screens = ['home','submenu','count','line','picker','learn','play','result'];
 function show(name){
   screens.forEach(s => $('screen-'+s).classList.toggle('active', s === name));
   window.scrollTo(0,0);
@@ -380,6 +483,7 @@ function tone(freq, dur, delay, type, vol){
 }
 const sfx = {
   click(){ tone(600, .09); },
+  count(i){ tone(440 + i * 55, .12, 0, 'triangle'); },
   ok(){ tone(660, .12); tone(880, .16, .1); },
   no(){ tone(196, .2, 0, 'square', .08); },
   win(){ [523,659,784,1047].forEach((f,i)=>tone(f, .18, i*.13, 'triangle', .16)); }
@@ -396,26 +500,141 @@ function addStars(k){
   $('starCount').textContent = state.stars;
 }
 $('starCount').textContent = state.stars;
-
-/* ───────── навигация ───────── */
-document.querySelectorAll('.mode-card').forEach(btn => btn.addEventListener('click', () => {
-  sfx.click();
-  state.mode = btn.dataset.go;
-  openPicker();
-}));
-document.querySelectorAll('[data-back]').forEach(btn => btn.addEventListener('click', () => {
-  sfx.click();
-  const to = btn.dataset.back;
-  if(to === 'picker') openPicker(); else show(to);
-}));
-
-/* ───────── выбор числа ───────── */
+function starsForScore(score){
+  if(score >= ROUND_LEN) return 3;
+  if(score >= ROUND_LEN - 2) return 2;
+  if(score >= ROUND_LEN / 2) return 1;
+  return 0;
+}
 function bestStarsFor(key){
   const score = state.best[key];
   if(score === undefined) return '';
-  const s = starsForScore(score);
-  return '⭐'.repeat(s) || '·';
+  return '⭐'.repeat(starsForScore(score)) || '·';
 }
+function bestStarsTopic(t){
+  if(t === 4){
+    // лучшая оценка по любому изученному числу
+    let max = -1;
+    for(let n = 2; n <= 10; n++) if(state.best[String(n)] !== undefined) max = Math.max(max, starsForScore(state.best[String(n)]));
+    if(state.best.mix !== undefined) max = Math.max(max, starsForScore(state.best.mix));
+    return max < 0 ? '' : ('⭐'.repeat(max) || '·');
+  }
+  return bestStarsFor(TOPICS[t].key);
+}
+
+/* ───────── главная: дорожка тем ───────── */
+function renderHome(){
+  const list = $('topicList');
+  list.innerHTML = '';
+  for(let t = 1; t <= 5; t++){
+    const b = document.createElement('button');
+    b.className = 'topic-card';
+    b.innerHTML =
+      '<span class="topic-num">' + t + '</span>' +
+      '<span class="topic-info"><span class="topic-title">' + TOPICS[t].icon + ' ' + TOPICS[t].title + '</span><br>' +
+      '<span class="topic-sub">' + TOPICS[t].sub + '</span></span>' +
+      '<span class="topic-stars">' + bestStarsTopic(t) + '</span>';
+    b.addEventListener('click', () => { sfx.click(); openTopic(t); });
+    list.appendChild(b);
+  }
+  show('home');
+}
+function openTopic(t){
+  state.topic = t;
+  if(t === 3 || t === 5){ startRound({ topic: t }); return; }
+  openSubmenu();
+}
+function openSubmenu(){
+  const t = state.topic;
+  $('submenuTitle').textContent = t + '. ' + TOPICS[t].title;
+  $('submenuLearnSub').textContent =
+    t === 1 ? 'нажимай на предметы и считай вслух' :
+    t === 2 ? 'числовая дорожка и соседи' :
+              'домики: смотрим все пары числа';
+  $('submenuPlaySub').textContent = 'задания со звёздами';
+  show('submenu');
+}
+$('submenuLearn').addEventListener('click', () => {
+  sfx.click();
+  if(state.topic === 1) openCount();
+  else if(state.topic === 2) openLine();
+  else { state.mode = 'learn'; openPicker(); }
+});
+$('submenuPlay').addEventListener('click', () => {
+  sfx.click();
+  if(state.topic === 4){ state.mode = 'play'; openPicker(); }
+  else startRound({ topic: state.topic });
+});
+document.querySelectorAll('[data-back]').forEach(btn => btn.addEventListener('click', () => {
+  sfx.click();
+  const to = btn.dataset.back;
+  if(to === 'home') renderHome();
+  else if(to === 'submenu') openSubmenu();
+  else if(to === 'picker') openPicker();
+  else show(to);
+}));
+
+/* ───────── тема 1 · Учимся: нажимай и считай ───────── */
+const OBJECTS = ['🍎','🌷','🐑','⭐','🦋','🍏'];
+let countState = null;
+function openCount(){
+  const n = 3 + rand(8); // 3..10
+  countState = { n, done: 0 };
+  const emoji = OBJECTS[rand(OBJECTS.length)];
+  const field = $('tapField');
+  field.innerHTML = '';
+  for(let i = 0; i < n; i++){
+    const b = document.createElement('button');
+    b.className = 'tap-apple';
+    b.innerHTML = emoji + '<span class="badge"></span>';
+    b.setAttribute('aria-label', 'Предмет');
+    b.addEventListener('click', () => {
+      if(b.classList.contains('counted')) return;
+      countState.done++;
+      b.classList.add('counted');
+      b.querySelector('.badge').textContent = countState.done;
+      $('countBig').textContent = countState.done;
+      sfx.count(countState.done);
+      if(countState.done === countState.n){
+        $('countHint').textContent = 'Всего ' + countState.n + '! Молодец! 🎉';
+        praise('Всего ' + countState.n + '!');
+        sfx.win();
+      }
+    });
+    field.appendChild(b);
+  }
+  $('countBig').textContent = '0';
+  $('countHint').textContent = 'Нажимай на каждый предмет по одному разу и считай вслух!';
+  show('count');
+}
+$('countAgain').addEventListener('click', () => { sfx.click(); openCount(); });
+
+/* ───────── тема 2 · Учимся: числовая дорожка ───────── */
+function openLine(){
+  const line = $('numLine');
+  line.innerHTML = '';
+  for(let k = 1; k <= 10; k++){
+    const b = document.createElement('button');
+    b.textContent = k;
+    b.addEventListener('click', () => {
+      sfx.click();
+      line.querySelectorAll('button').forEach((x,i) => {
+        x.classList.toggle('sel', i + 1 === k);
+        x.classList.toggle('nb', i + 1 === k - 1 || i + 1 === k + 1);
+      });
+      let text = '';
+      if(k === 1) text = '<b>1</b> — первое число! После него идёт <i>2</i>.';
+      else if(k === 10) text = 'Перед <b>10</b> стоит <i>9</i>. Десять — вершина дорожки!';
+      else text = 'Перед <b>' + k + '</b> — <i>' + (k-1) + '</i> · после — <i>' + (k+1) + '</i>';
+      $('lineCaption').innerHTML = text;
+    });
+    line.appendChild(b);
+  }
+  $('lineCaption').textContent = 'Нажми на любое число — увидишь его соседей!';
+  show('line');
+}
+
+/* ───────── тема 4: выбор числа, домик ───────── */
 function openPicker(){
   $('pickerTitle').textContent = state.mode === 'learn' ? 'Учимся: выбери число' : 'Играем: выбери число';
   const grid = $('numGrid');
@@ -424,23 +643,21 @@ function openPicker(){
     const b = document.createElement('button');
     b.className = 'numbtn';
     b.innerHTML = '<span>' + n + '</span><span class="stars">' + (state.mode === 'play' ? bestStarsFor(String(n)) : '') + '</span>';
-    b.addEventListener('click', () => { sfx.click(); state.n = n; state.mix = false; startMode(); });
+    b.addEventListener('click', () => {
+      sfx.click(); state.n = n; state.mix = false;
+      if(state.mode === 'learn') openLearn(); else startRound({ topic: 4, n });
+    });
     grid.appendChild(b);
   }
   if(state.mode === 'play'){
     const mix = document.createElement('button');
     mix.className = 'numbtn mix';
     mix.innerHTML = '🎲 Все числа вперемешку <span class="stars">' + bestStarsFor('mix') + '</span>';
-    mix.addEventListener('click', () => { sfx.click(); state.mix = true; startMode(); });
+    mix.addEventListener('click', () => { sfx.click(); state.mix = true; startRound({ topic: 4, mix: true }); });
     grid.appendChild(mix);
   }
   show('picker');
 }
-function startMode(){
-  if(state.mode === 'learn') openLearn(); else startRound();
-}
-
-/* ───────── режим «Учимся» ───────── */
 function openLearn(){
   state.split = 1;
   $('learnTitle').textContent = 'Число ' + state.n;
@@ -449,7 +666,6 @@ function openLearn(){
 }
 function renderLearn(){
   const n = state.n, s = state.split;
-  // домик
   const house = $('houseBig');
   let rows = '';
   for(let a = 1; a <= n - 1; a++){
@@ -460,7 +676,6 @@ function renderLearn(){
   house.querySelectorAll('.house-row').forEach(r => r.addEventListener('click', () => {
     sfx.click(); state.split = +r.dataset.a; renderLearn();
   }));
-  // яблоки
   let apples = '';
   for(let i = 0; i < s; i++) apples += '<span>🍎</span>';
   apples += '<span class="gap" aria-hidden="true"></span>';
@@ -473,32 +688,106 @@ function renderLearn(){
 $('splitLeft').addEventListener('click', () => { if(state.split > 1){ sfx.click(); state.split--; renderLearn(); } });
 $('splitRight').addEventListener('click', () => { if(state.split < state.n - 1){ sfx.click(); state.split++; renderLearn(); } });
 
-/* ───────── режим «Играем» ───────── */
-const PRAISE = ['Молодец!','Отлично!','Здорово!','Супер!','Верно!','Умница!','Так держать!'];
-const rand = m => Math.floor(Math.random() * m);
-function pickN(){ return state.mix ? 2 + rand(9) : state.n; }
-
-function makeQuestion(){
-  const n = pickN();
-  const a = 1 + rand(n - 1);        // видимая часть, 1..n-1
-  const answer = n - a;
-  const kinds = ['house','hidden','sum'];
-  const kind = kinds[rand(kinds.length)];
-  // варианты ответов: правильный + 2 непохожих
+/* ───────── генераторы заданий ───────── */
+function numOptions(answer, lo, hi){
   const opts = new Set([answer]);
   while(opts.size < 3){
     let d = answer + (rand(2) ? 1 : -1) * (1 + rand(2));
-    if(d < 0 || d > 10) d = rand(11);
+    if(d < lo || d > hi) d = lo + rand(hi - lo + 1);
     opts.add(d);
   }
-  return { n, a, answer, kind, options: [...opts].sort((x,y)=>x-y) };
+  return [...opts].sort((x,y)=>x-y);
 }
-function startRound(){
-  state.round = { qs: Array.from({length: ROUND_LEN}, makeQuestion), i: 0, score: 0, firstTry: true };
-  $('playTitle').textContent = state.mix ? 'Все числа' : 'Число ' + state.n;
+function emojiRow(count, emoji){
+  let s = '';
+  for(let i = 0; i < count; i++) s += '<span>' + emoji + '</span>';
+  return s;
+}
+const GEN = {
+  1(){ // сколько всего?
+    const n = 1 + rand(10);
+    const emoji = OBJECTS[rand(OBJECTS.length)];
+    return {
+      prompt: 'Посчитай! Сколько всего?',
+      body: '<div class="task-visual">' + emojiRow(n, emoji) + '</div>',
+      options: numOptions(n, 1, 10), answer: n, big: true
+    };
+  },
+  2(){ // соседи и дорожка
+    const kind = ['after','before','seq'][rand(3)];
+    if(kind === 'after'){
+      const k = 1 + rand(9); // 1..9
+      return { prompt: 'Какое число идёт ПОСЛЕ?', body: '<div class="task-eq"><span>' + k + '</span><span>→</span><span class="box">?</span></div>', options: numOptions(k+1, 1, 10), answer: k+1, big: true };
+    }
+    if(kind === 'before'){
+      const k = 2 + rand(9); // 2..10
+      return { prompt: 'Какое число стоит ПЕРЕД?', body: '<div class="task-eq"><span class="box">?</span><span>→</span><span>' + k + '</span></div>', options: numOptions(k-1, 1, 10), answer: k-1, big: true };
+    }
+    const up = rand(2) === 0;
+    if(up){
+      const a = 1 + rand(7); // a, a+1, a+2, ? (до 10)
+      return { prompt: 'Продолжи дорожку!', body: '<div class="task-eq"><span>' + a + '</span><span>,</span><span>' + (a+1) + '</span><span>,</span><span>' + (a+2) + '</span><span>,</span><span class="box">?</span></div>', options: numOptions(a+3, 1, 10), answer: a+3, big: true };
+    }
+    const a = 4 + rand(7); // a, a-1, a-2, ? (не ниже 1)
+    return { prompt: 'Продолжи дорожку — вниз!', body: '<div class="task-eq"><span>' + a + '</span><span>,</span><span>' + (a-1) + '</span><span>,</span><span>' + (a-2) + '</span><span>,</span><span class="box">?</span></div>', options: numOptions(a-3, 1, 10), answer: a-3, big: true };
+  },
+  3(){ // сравнение
+    let l = 1 + rand(10), r = 1 + rand(10);
+    if(rand(3) === 0) r = l; // примерно треть — «поровну»
+    const answer = l > r ? 'Слева больше' : r > l ? 'Справа больше' : 'Поровну';
+    return {
+      prompt: 'Посмотри на две полки. Где больше?',
+      body: '<div class="duo"><div class="side">' + emojiRow(l, '🍎') + '</div><div class="vs">и</div><div class="side">' + emojiRow(r, '🍏') + '</div></div>',
+      options: ['Слева больше', 'Поровну', 'Справа больше'], answer, big: false
+    };
+  },
+  4(n, mix){ // состав числа
+    const nn = mix ? 2 + rand(9) : n;
+    const a = 1 + rand(nn - 1);
+    const answer = nn - a;
+    const kind = ['house','hidden','gap'][rand(3)];
+    if(kind === 'house'){
+      return { prompt: nn + ' — это ' + a + ' и сколько?', body: '<div class="mini-house"><div class="roof"><span>' + nn + '</span></div><div class="row1"><span>' + a + '</span><span class="q">?</span></div></div>', options: numOptions(answer, 0, 10), answer, big: true };
+    }
+    if(kind === 'hidden'){
+      return { prompt: 'Всего ' + nn + ' яблок. Сколько спряталось под юртой?', body: '<div class="task-visual">' + emojiRow(a, '🍎') + '<span class="box">⛺</span></div>', options: numOptions(answer, 0, 10), answer, big: true };
+    }
+    return { prompt: 'Сколько нужно добавить?', body: '<div class="task-eq"><span>' + a + '</span><span>+</span><span class="box">?</span><span>=</span><span>' + nn + '</span></div>', options: numOptions(answer, 0, 10), answer, big: true };
+  },
+  5(){ // плюс и минус
+    const kind = ['add','sub','gap'][rand(3)];
+    if(kind === 'add'){
+      const a = 1 + rand(9), b = 1 + rand(10 - a);
+      return { prompt: 'Сколько получится?', body: '<div class="task-eq"><span>' + a + '</span><span>+</span><span>' + b + '</span><span>=</span><span class="box">?</span></div>', options: numOptions(a+b, 1, 10), answer: a+b, big: true };
+    }
+    if(kind === 'sub'){
+      const n = 2 + rand(9), a = 1 + rand(n - 1);
+      return { prompt: 'Сколько останется?', body: '<div class="task-eq"><span>' + n + '</span><span>−</span><span>' + a + '</span><span>=</span><span class="box">?</span></div>', options: numOptions(n-a, 0, 10), answer: n-a, big: true };
+    }
+    const n = 2 + rand(9), a = 1 + rand(n - 1);
+    return { prompt: 'Сколько нужно добавить?', body: '<div class="task-eq"><span>' + a + '</span><span>+</span><span class="box">?</span><span>=</span><span>' + n + '</span></div>', options: numOptions(n-a, 0, 10), answer: n-a, big: true };
+  }
+};
+
+/* ───────── игра (общая) ───────── */
+const PRAISE = ['Молодец!','Отлично!','Здорово!','Супер!','Верно!','Умница!','Так держать!'];
+function startRound(cfg){
+  state.roundCfg = cfg;
+  const gen = () => cfg.topic === 4 ? GEN[4](cfg.n, cfg.mix) : GEN[cfg.topic]();
+  state.round = { qs: Array.from({length: ROUND_LEN}, gen), i: 0, score: 0, firstTry: true };
+  $('playTitle').textContent = cfg.topic === 4
+    ? (cfg.mix ? '4. Состав числа · все' : '4. Число ' + cfg.n)
+    : cfg.topic + '. ' + TOPICS[cfg.topic].title;
   show('play');
   renderQuestion();
 }
+$('playBack').addEventListener('click', () => {
+  sfx.click();
+  const t = state.roundCfg.topic;
+  if(t === 4) openPicker();
+  else if(t === 3 || t === 5) renderHome();
+  else openSubmenu();
+});
 function renderDots(){
   const r = state.round;
   $('progressDots').innerHTML = r.qs.map((q,i) =>
@@ -509,28 +798,13 @@ function renderQuestion(){
   r.firstTry = true;
   renderDots();
   const q = r.qs[r.i];
-  const body = $('taskBody');
-  if(q.kind === 'house'){
-    $('taskPrompt').textContent = q.n + ' — это ' + q.a + ' и сколько?';
-    body.innerHTML =
-      '<div class="mini-house"><div class="roof"><span>' + q.n + '</span></div>' +
-      '<div class="row1"><span>' + q.a + '</span><span class="q">?</span></div></div>';
-  } else if(q.kind === 'hidden'){
-    $('taskPrompt').textContent = 'Всего ' + q.n + ' яблок. Сколько спряталось под юртой?';
-    let vis = '';
-    for(let i = 0; i < q.a; i++) vis += '<span>🍎</span>';
-    body.innerHTML = '<div class="task-visual">' + vis + '<span class="box">⛺</span></div>';
-  } else {
-    $('taskPrompt').textContent = 'Сколько нужно добавить?';
-    body.innerHTML = '<div class="task-eq"><span>' + q.a + '</span><span>+</span>' +
-      '<span class="box" style="min-width:1.4em;height:1.4em;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;background:var(--sky-soft);border:3px dashed var(--teal)">?</span>' +
-      '<span>=</span><span>' + q.n + '</span></div>';
-  }
+  $('taskPrompt').textContent = q.prompt;
+  $('taskBody').innerHTML = q.body;
   const row = $('answerRow');
   row.innerHTML = '';
   q.options.forEach(v => {
     const b = document.createElement('button');
-    b.className = 'ans-btn';
+    b.className = 'ans-btn' + (q.big ? '' : ' txt');
     b.textContent = v;
     b.addEventListener('click', () => onAnswer(b, v, q));
     row.appendChild(b);
@@ -566,16 +840,10 @@ function onAnswer(btn, v, q){
     card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
   }
 }
-function starsForScore(score){
-  if(score >= ROUND_LEN) return 3;
-  if(score >= ROUND_LEN - 2) return 2;
-  if(score >= ROUND_LEN / 2) return 1;
-  return 0;
-}
 function finishRound(){
-  const r = state.round;
+  const r = state.round, cfg = state.roundCfg;
   const s = starsForScore(r.score);
-  const key = state.mix ? 'mix' : String(state.n);
+  const key = cfg.topic === 4 ? (cfg.mix ? 'mix' : String(cfg.n)) : TOPICS[cfg.topic].key;
   if((state.best[key] || 0) < r.score){ state.best[key] = r.score; store.set('dc_best', state.best); }
   addStars(r.score);
   $('resultStars').textContent = s > 0 ? '⭐'.repeat(s) : '🌱';
@@ -584,9 +852,8 @@ function finishRound(){
   show('result');
   if(s >= 1){ sfx.win(); confetti(); }
 }
-$('againBtn').addEventListener('click', () => { sfx.click(); startRound(); });
-$('otherBtn').addEventListener('click', () => { sfx.click(); openPicker(); });
-$('homeBtn').addEventListener('click', () => { sfx.click(); show('home'); });
+$('againBtn').addEventListener('click', () => { sfx.click(); startRound(state.roundCfg); });
+$('homeBtn').addEventListener('click', () => { sfx.click(); renderHome(); });
 
 /* ───────── конфетти ───────── */
 function confetti(){
@@ -615,6 +882,7 @@ function confetti(){
 }
 
 updateSoundBtn();
+renderHome();
 </script>
 </body>
 </html>
