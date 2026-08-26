@@ -176,6 +176,38 @@ h1{
 .trio-cell:last-child .trio-num{color:var(--leaf)}
 .line-caption{font-weight:800;color:var(--teal-deep);font-size:.95rem;min-height:1.4em;margin:6px 0 0}
 
+/* ── тема 5 · Учимся: шаги ── */
+.steps-panel{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);max-width:600px;margin:0 auto;padding:20px;text-align:center}
+.op-chips{display:flex;gap:12px;justify-content:center;margin-bottom:14px}
+.op-chip{
+  border-radius:999px;padding:10px 24px;font-weight:900;font-size:1.1rem;
+  background:var(--sky-soft);border-bottom:4px solid var(--teal);transition:transform .12s ease;
+}
+.op-chip.on{background:var(--gold);border-bottom-color:var(--gold-deep)}
+.op-chip:active{transform:scale(.94)}
+.step-apples{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:2.1rem;min-height:1.5em;margin:8px 0;align-items:center}
+.step-apples .ap{transition:opacity .3s ease, transform .3s ease, filter .3s ease}
+.step-apples .ap.gone{opacity:.22;filter:grayscale(1);transform:translateY(12px) rotate(25deg)}
+.step-apples .slot{
+  width:1.25em;height:1.25em;border:3px dashed var(--teal);border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;font-size:.95em;
+}
+.step-apples .slot.filled{border-style:solid;border-color:var(--leaf)}
+.step-line{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 4px}
+.step-dot{
+  width:40px;height:40px;border-radius:50%;background:var(--sky-soft);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-weight:700;font-size:1.05rem;
+  border-bottom:3px solid var(--teal);transition:transform .2s ease, background .2s ease;
+}
+.step-dot.cur{background:var(--gold);transform:scale(1.18)}
+.step-dot.past{opacity:.5;outline:3px dashed var(--gold);outline-offset:2px}
+.step-caption{font-weight:900;font-size:clamp(1rem,3.6vw,1.25rem);min-height:2.6em;margin:10px 0 4px}
+.step-caption b{color:var(--apple)}
+.step-caption i{color:var(--leaf);font-style:normal}
+.eq-res{color:var(--leaf)}
+.step-btn{font-size:1.25rem;padding:16px 34px}
+
 /* ── экран «Учимся»: домик (тема 4) ── */
 .learn-wrap{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:flex-start}
 .house{width:190px;flex:0 0 auto;filter:drop-shadow(0 6px 0 rgba(18,58,76,.12))}
@@ -380,6 +412,25 @@ h1{
       </div>
     </section>
 
+    <!-- Тема 5 · Учимся: шаги -->
+    <section class="screen" id="screen-steps">
+      <div class="back-row">
+        <button class="back-btn" data-back="submenu">← Назад</button>
+        <h2 class="screen-title">Шаг за шагом</h2>
+      </div>
+      <div class="steps-panel">
+        <div class="op-chips">
+          <button class="op-chip" id="opAdd">➕ Сложение</button>
+          <button class="op-chip" id="opSub">➖ Вычитание</button>
+        </div>
+        <div class="task-eq" id="stepEq"></div>
+        <div class="step-apples" id="stepApples"></div>
+        <div class="step-line" id="stepLine" aria-hidden="true"></div>
+        <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+        <button class="cta step-btn" id="stepBtn">👣 Шаг!</button>
+      </div>
+    </section>
+
     <!-- Тема 4: выбор числа -->
     <section class="screen" id="screen-picker">
       <div class="back-row">
@@ -471,7 +522,7 @@ const TOPICS = {
   5: { icon:'➕', title:'Плюс и минус',   sub:'складываем и вычитаем до 10',     key:'t5' }
 };
 
-const screens = ['home','submenu','count','line','picker','learn','play','result'];
+const screens = ['home','submenu','count','line','steps','picker','learn','play','result'];
 function show(name){
   screens.forEach(s => $('screen-'+s).classList.toggle('active', s === name));
   window.scrollTo(0,0);
@@ -555,7 +606,7 @@ function renderHome(){
 }
 function openTopic(t){
   state.topic = t;
-  if(t === 3 || t === 5){ startRound({ topic: t }); return; }
+  if(t === 3){ startRound({ topic: t }); return; }
   openSubmenu();
 }
 function openSubmenu(){
@@ -564,6 +615,7 @@ function openSubmenu(){
   $('submenuLearnSub').textContent =
     t === 1 ? 'нажимай на предметы и считай вслух' :
     t === 2 ? 'числовая дорожка и соседи' :
+    t === 5 ? 'плюс и минус по шагам, на яблоках' :
               'домики: смотрим все пары числа';
   $('submenuPlaySub').textContent = 'задания со звёздами';
   show('submenu');
@@ -572,6 +624,7 @@ $('submenuLearn').addEventListener('click', () => {
   sfx.click();
   if(state.topic === 1) openCount();
   else if(state.topic === 2) openLine();
+  else if(state.topic === 5) openSteps();
   else { state.mode = 'learn'; openPicker(); }
 });
 $('submenuPlay').addEventListener('click', () => {
@@ -651,6 +704,85 @@ function openLine(){
   $('lineCaption').textContent = 'Нажми на любое число — увидишь его соседей!';
   show('line');
 }
+
+/* ───────── тема 5 · Учимся: плюс и минус по шагам ───────── */
+let stepsState = null;
+function openSteps(op){
+  newStepsExample(op || (rand(2) ? '+' : '−'));
+  show('steps');
+}
+function newStepsExample(op){
+  let a, b;
+  if(op === '+'){
+    a = 1 + rand(8);                    // 1..8
+    b = 1 + rand(Math.min(4, 10 - a));  // 1..min(4, 10-a): не больше 4 шагов
+  } else {
+    a = 3 + rand(8);                    // 3..10
+    b = 1 + rand(Math.min(4, a - 1));   // 1..min(4, a-1): результат не меньше 1
+  }
+  stepsState = { op, a, b, done: 0, cur: a };
+  renderSteps();
+}
+function stepWord(b){ return b === 1 ? 'шаг' : 'шага'; }
+function renderSteps(){
+  const s = stepsState;
+  const finished = s.done === s.b;
+  $('opAdd').classList.toggle('on', s.op === '+');
+  $('opSub').classList.toggle('on', s.op === '−');
+  // пример
+  $('stepEq').innerHTML =
+    '<span>' + s.a + '</span><span>' + s.op + '</span><span>' + s.b + '</span><span>=</span>' +
+    (finished ? '<span class="eq-res">' + s.cur + '</span>' : '<span class="box">?</span>');
+  // яблоки
+  let ap = '';
+  if(s.op === '−'){
+    for(let i = 0; i < s.a; i++)
+      ap += '<span class="ap' + (i >= s.a - s.done ? ' gone' : '') + '">🍎</span>';
+  } else {
+    for(let i = 0; i < s.a; i++) ap += '<span class="ap">🍎</span>';
+    for(let i = 0; i < s.b; i++)
+      ap += '<span class="slot' + (i < s.done ? ' filled' : '') + '">' + (i < s.done ? '🍏' : '') + '</span>';
+  }
+  $('stepApples').innerHTML = ap;
+  // дорожка 1..10
+  let line = '';
+  for(let k = 1; k <= 10; k++){
+    let cls = 'step-dot';
+    if(k === s.cur) cls += ' cur';
+    else if(s.op === '−' ? (k > s.cur && k <= s.a) : (k >= s.a && k < s.cur)) cls += ' past';
+    line += '<span class="' + cls + '">' + k + '</span>';
+  }
+  $('stepLine').innerHTML = line;
+  // подпись и кнопка
+  if(finished){
+    $('stepCaption').innerHTML = 'Готово! <b>' + s.a + ' ' + s.op + ' ' + s.b + '</b> = <i>' + s.cur + '</i>. ' +
+      'Мы сделали ' + s.b + ' ' + stepWord(s.b) + ' ' + (s.op === '−' ? 'назад' : 'вперёд') + '!';
+    $('stepBtn').textContent = '🎲 Ещё пример';
+  } else if(s.done === 0){
+    $('stepCaption').innerHTML = s.op === '−'
+      ? 'У нас <b>' + s.a + '</b> яблок. Чтобы отнять <b>' + s.b + '</b> — убираем по одному и шагаем назад!'
+      : 'У нас <b>' + s.a + '</b> яблок. Чтобы прибавить <b>' + s.b + '</b> — кладём по одному и шагаем вперёд!';
+    $('stepBtn').textContent = s.op === '−' ? '👣 Шаг назад!' : '👣 Шаг вперёд!';
+  } else {
+    $('stepCaption').innerHTML = (s.op === '−' ? 'Минус одно яблоко — шаг назад! Теперь <i>' : 'Плюс одно яблоко — шаг вперёд! Теперь <i>') +
+      s.cur + '</i>. Осталось шагов: ' + (s.b - s.done);
+    $('stepBtn').textContent = s.op === '−' ? '👣 Шаг назад!' : '👣 Шаг вперёд!';
+  }
+}
+$('stepBtn').addEventListener('click', () => {
+  const s = stepsState;
+  if(s.done === s.b){ sfx.click(); newStepsExample(s.op); return; }
+  s.done++;
+  s.cur += (s.op === '+' ? 1 : -1);
+  sfx.count(s.cur);
+  renderSteps();
+  if(s.done === s.b){
+    praise(s.a + ' ' + s.op + ' ' + s.b + ' = ' + s.cur + '!');
+    sfx.win();
+  }
+});
+$('opAdd').addEventListener('click', () => { sfx.click(); newStepsExample('+'); });
+$('opSub').addEventListener('click', () => { sfx.click(); newStepsExample('−'); });
 
 /* ───────── тема 4: выбор числа, домик ───────── */
 function openPicker(){
@@ -803,7 +935,7 @@ $('playBack').addEventListener('click', () => {
   sfx.click();
   const t = state.roundCfg.topic;
   if(t === 4) openPicker();
-  else if(t === 3 || t === 5) renderHome();
+  else if(t === 3) renderHome();
   else openSubmenu();
 });
 function renderDots(){
